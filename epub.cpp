@@ -554,6 +554,8 @@ void Epub::write_chapters(const fs::path &outdir) {
         } else if(std::holds_alternative<Menu>(e)) {
             write_menu(epubdoc, body, std::get<Menu>(e));
             is_new_after_special = true;
+        } else if(std::holds_alternative<Comment>(e)) {
+            // Comments are only for the preview PDF.
         } else {
             printf("Unknown block type in epub generation.\n");
             std::abort();
