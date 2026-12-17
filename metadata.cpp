@@ -326,6 +326,14 @@ Metadata load_book_json(const char *path) {
             parse_font_paths(m.draftdata.fonts.value(), draft["fontfiles"]);
         }
     }
+    auto print = data["pdf"];
+    if(!print.is_null()) {
+        load_pdf_element(m, print);
+    }
+    auto epub = data["epub"];
+    if(!epub.is_null()) {
+        load_epub_element(m, epub);
+    }
     if(data.contains("debug_draw")) {
         m.debug_draw = data["debug_draw"].get<bool>();
     }
@@ -371,20 +379,7 @@ Metadata load_book_json(const char *path) {
             std::abort();
         }
     }
-
-    if(data.contains("pdf")) {
-        m.generate_pdf = true;
-        load_pdf_element(m, data["pdf"]);
-    } else {
-        m.generate_pdf = false;
-    }
-
-    if(data.contains("epub")) {
-        m.generate_epub = true;
-        load_epub_element(m, data["epub"]);
-    } else {
-        m.generate_epub = false;
-    }
+    m.output_formats = extract_stringarray(data, "output_formats");
 
     return m;
 }
@@ -399,4 +394,31 @@ int Document::num_footnotes() const {
     return std::count_if(elements.begin(), elements.end(), [](const DocElement &e) {
         return std::holds_alternative<Footnote>(e);
     });
+}
+
+bool Metadata::generate_print() const {
+    for(const auto &i : output_formats) {
+        if(i == "print") {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool Metadata::generate_draft() const {
+    for(const auto &i : output_formats) {
+        if(i == "draft") {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool Metadata::generate_epub() const {
+    for(const auto &i : output_formats) {
+        if(i == "epub") {
+            return true;
+        }
+    }
+    return false;
 }

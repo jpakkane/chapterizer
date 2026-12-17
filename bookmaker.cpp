@@ -153,18 +153,20 @@ int main(int argc, char **argv) {
     // replace_characters(bob);
     auto doc = load_document(argv[1]);
     preprocess_document(doc);
-    if(doc.data.generate_pdf) {
-        if(doc.data.is_draft) {
-            DraftPaginator p(doc);
-            auto ofile = doc.data.top_dir / doc.data.pdf.ofname;
-            p.generate_pdf(ofile.c_str());
-        } else {
-            PrintPaginator p(doc);
-            auto ofile = doc.data.top_dir / doc.data.pdf.ofname;
-            p.generate_pdf(ofile.c_str());
-        }
+    if(doc.data.generate_draft()) {
+        printf("Creating draft version\n");
+        DraftPaginator p(doc);
+        auto ofile = doc.data.top_dir / doc.data.pdf.ofname;
+        p.generate_pdf(ofile.c_str());
     }
-    if(doc.data.generate_epub) {
+    if(doc.data.generate_print()) {
+        printf("Generating final version\n");
+        PrintPaginator p(doc);
+        auto ofile = doc.data.top_dir / doc.data.pdf.ofname;
+        p.generate_pdf(ofile.c_str());
+    }
+    if(doc.data.generate_epub()) {
+        printf("Generating epub version.\n");
         Epub epub(doc);
         epub.generate(doc.data.epub.ofname.c_str());
     }

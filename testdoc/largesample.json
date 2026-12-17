@@ -18,6 +18,7 @@
     "backmatter": [
         "credits.txt"
     ],
+    "output_formats": ["draft", "epub"],
     "draft": {
         "surname": "Author",
         "email": "author@example.com",

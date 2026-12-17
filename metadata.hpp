@@ -132,16 +132,19 @@ struct Metadata {
     std::vector<FrontMatterPage> frontmatter;
     std::vector<std::string> sources;
     std::vector<std::string> backmatter;
-    bool generate_pdf;
-    bool generate_epub;
     PdfMetadata pdf;
     EpubMetadata epub;
+    std::vector<std::string> output_formats;
     // FIXME, remove these three.
     std::vector<std::string> dedication;
     std::vector<Credits> credits;
     std::vector<std::string> recipe;
     std::vector<std::string> postcredits;
     bool debug_draw = false;
+
+    bool generate_print() const;
+    bool generate_draft() const;
+    bool generate_epub() const;
 };
 
 struct Paragraph {
