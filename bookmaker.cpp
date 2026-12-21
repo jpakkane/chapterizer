@@ -156,13 +156,13 @@ int main(int argc, char **argv) {
     if(doc.data.generate_draft()) {
         printf("Creating draft version\n");
         DraftPaginator p(doc);
-        auto ofile = doc.data.top_dir / doc.data.pdf.ofname;
+        auto ofile = doc.data.top_dir / doc.data.draft_pdf.ofname;
         p.generate_pdf(ofile.c_str());
     }
     if(doc.data.generate_print()) {
         printf("Generating final version\n");
         PrintPaginator p(doc);
-        auto ofile = doc.data.top_dir / doc.data.pdf.ofname;
+        auto ofile = doc.data.top_dir / doc.data.print_pdf.ofname;
         p.generate_pdf(ofile.c_str());
     }
     if(doc.data.generate_epub()) {

@@ -145,8 +145,8 @@ std::vector<FormattingChange> extract_styling(StyleStack &current_style, std::st
 }
 
 DraftPaginator::DraftPaginator(const Document &d)
-    : doc(d), page(doc.data.pdf.page), styles(build_default_styles()), spaces(d.data.pdf.spaces),
-      m(doc.data.pdf.margins), fc(d.data.draftdata.fonts) {
+    : doc(d), page(doc.data.draft_pdf.page), styles(build_default_styles()),
+      spaces(d.data.draft_pdf.spaces), m(doc.data.draft_pdf.margins), fc(d.data.draftdata.fonts) {
     if(!doc.data.is_draft) {
         fprintf(stderr, "Tried to create draft output in non-draft mode.\n");
         std::abort();
@@ -241,8 +241,11 @@ void DraftPaginator::create_maintext() {
             first_paragraph = true;
             for(const auto &partext : l.paragraphs) {
                 Paragraph p{partext};
-                create_paragraph(
-                    p, rel_y, bottom_watermark, styles.letter, doc.data.pdf.spaces.letter_indent);
+                create_paragraph(p,
+                                 rel_y,
+                                 bottom_watermark,
+                                 styles.letter,
+                                 doc.data.draft_pdf.spaces.letter_indent);
                 first_paragraph = false;
             }
             rel_y -= spaces.different_paragraphs;
@@ -599,7 +602,7 @@ void DraftPaginator::new_page(bool draw_page_num) {
         layout.footnote = std::move(pending_footnotes);
         pending_footnotes.clear();
         heights.footnote_height += layout.footnote.size() * styles.footnote.line_height +
-                                   doc.data.pdf.spaces.footnote_separation;
+                                   doc.data.draft_pdf.spaces.footnote_separation;
     }
 }
 
@@ -716,7 +719,7 @@ void DraftPaginator::flush_draw_commands() {
     }
     if(!layout.footnote.empty()) {
         const Length line_thickness = Length::from_pt(0.8);
-        const Length line_distance = doc.data.pdf.spaces.footnote_separation;
+        const Length line_distance = doc.data.draft_pdf.spaces.footnote_separation;
         const Length line_indent = Length::from_mm(-5);
         const Length line_width = Length::from_mm(20);
         const Length &baseline_correction = styles.footnote.line_height;

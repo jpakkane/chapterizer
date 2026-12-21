@@ -132,7 +132,8 @@ struct Metadata {
     std::vector<FrontMatterPage> frontmatter;
     std::vector<std::string> sources;
     std::vector<std::string> backmatter;
-    PdfMetadata pdf;
+    PdfMetadata print_pdf;
+    PdfMetadata draft_pdf;
     EpubMetadata epub;
     std::vector<std::string> output_formats;
     // FIXME, remove these three.

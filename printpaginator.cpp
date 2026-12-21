@@ -146,8 +146,9 @@ const TextElement &TextElementIterator::element() { return elems->at(element_id)
 const TextCommands &TextElementIterator::line() { return get_lines(element()).at(line_id); }
 
 PrintPaginator::PrintPaginator(const Document &d)
-    : doc(d), page(doc.data.pdf.page), styles(d.data.pdf.styles), spaces(d.data.pdf.spaces),
-      m(doc.data.pdf.margins), fc(d.data.pdf.font_files) {
+    : doc(d), page(doc.data.print_pdf.page), styles(d.data.print_pdf.styles),
+      spaces(d.data.print_pdf.spaces), m(doc.data.print_pdf.margins),
+      fc(d.data.print_pdf.font_files) {
     stats = nullptr;
     if(doc.data.is_draft) {
         fprintf(stderr, "Tried to generate final print when in draft mode.\n");
@@ -161,17 +162,17 @@ void PrintPaginator::generate_pdf(const char *outfile) {
     capypdf::DocumentProperties dprop;
     capypdf::PageProperties pprop;
 
-    if(doc.data.pdf.bleed.mm() > 0) {
+    if(doc.data.print_pdf.bleed.mm() > 0) {
         pprop.set_pagebox(CAPY_BOX_MEDIA,
                           0,
                           0,
-                          (page.w + 2 * doc.data.pdf.bleed).pt(),
-                          (page.h + 2 * doc.data.pdf.bleed).pt());
+                          (page.w + 2 * doc.data.print_pdf.bleed).pt(),
+                          (page.h + 2 * doc.data.print_pdf.bleed).pt());
         pprop.set_pagebox(CAPY_BOX_TRIM,
-                          doc.data.pdf.bleed.pt(),
-                          doc.data.pdf.bleed.pt(),
-                          (page.w + doc.data.pdf.bleed).pt(),
-                          (page.h + doc.data.pdf.bleed).pt());
+                          doc.data.print_pdf.bleed.pt(),
+                          doc.data.print_pdf.bleed.pt(),
+                          (page.w + doc.data.print_pdf.bleed).pt(),
+                          (page.h + doc.data.print_pdf.bleed).pt());
     } else {
         pprop.set_pagebox(CAPY_BOX_MEDIA, 0, 0, page.w.pt(), page.h.pt());
     }
@@ -181,7 +182,7 @@ void PrintPaginator::generate_pdf(const char *outfile) {
     dprop.set_creator("Bookmaker");
     assert(!doc.data.is_draft);
 
-    rend.reset(new CapyPdfRenderer(outfile, page.w, page.h, doc.data.pdf.bleed, dprop, fc));
+    rend.reset(new CapyPdfRenderer(outfile, page.w, page.h, doc.data.print_pdf.bleed, dprop, fc));
     std::filesystem::path statfile(outfile);
     statfile.replace_extension(".stats.txt");
     stats = fopen(statfile.string().c_str(), "w");
@@ -360,8 +361,8 @@ void PrintPaginator::render_mainmatter() {
                 }
                 rend->add_section_outline(sec_page->section, "luku");
                 const auto &textblock_left = (book_page_number % 2) == 0
-                                                 ? doc.data.pdf.margins.outer
-                                                 : doc.data.pdf.margins.inner;
+                                                 ? doc.data.print_pdf.margins.outer
+                                                 : doc.data.print_pdf.margins.inner;
                 const size_t chapter_heading_top_whitespace = 8;
                 const Length line_height = styles.normal.line_height;
                 Length y = page.h - (m.upper + chapter_heading_top_whitespace * line_height);
@@ -401,7 +402,7 @@ void PrintPaginator::render_backmatter() {
 void PrintPaginator::render_recipe() {
     auto y = page.h - m.upper;
     const auto x = current_left_margin();
-    const auto &recipe_style = doc.data.pdf.styles.code;
+    const auto &recipe_style = doc.data.print_pdf.styles.code;
     const auto textwidth = textblock_width();
     ExtraPenaltyAmounts extra;
     std::string tmp;
@@ -488,8 +489,8 @@ void PrintPaginator::render_maintext_lines(const TextElementIterator &start_loc,
                                            Length y,
                                            int current_line) {
     const Length line_height = styles.normal.line_height;
-    const auto &textblock_left =
-        (book_page_number % 2) == 0 ? doc.data.pdf.margins.outer : doc.data.pdf.margins.inner;
+    const auto &textblock_left = (book_page_number % 2) == 0 ? doc.data.print_pdf.margins.outer
+                                                             : doc.data.print_pdf.margins.inner;
     for(auto it = start_loc; it != end_loc; ++it) {
         ++current_line;
         if(std::holds_alternative<ParagraphElement>(it.element())) {

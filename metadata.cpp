@@ -123,52 +123,52 @@ HBChapterParameters parse_chapterstyle(const json &data) {
 
 void setup_draft_settings(Metadata &m) {
     // Fonts
-    m.pdf.styles.normal.font.par.cat = TextCategory::Serif;
-    m.pdf.styles.normal.font.size = Length::from_pt(12);
-    m.pdf.styles.normal.font.par.style = TextStyle::Regular;
-    m.pdf.styles.normal.indent = Length::from_mm(10);
-    m.pdf.styles.normal.line_height = Length::from_pt(20);
-    const auto &normal = m.pdf.styles.normal;
-    m.pdf.styles.normal_noindent = normal;
-    m.pdf.styles.normal_noindent.indent = Length::zero();
+    m.draft_pdf.styles.normal.font.par.cat = TextCategory::Serif;
+    m.draft_pdf.styles.normal.font.size = Length::from_pt(12);
+    m.draft_pdf.styles.normal.font.par.style = TextStyle::Regular;
+    m.draft_pdf.styles.normal.indent = Length::from_mm(10);
+    m.draft_pdf.styles.normal.line_height = Length::from_pt(20);
+    const auto &normal = m.draft_pdf.styles.normal;
+    m.draft_pdf.styles.normal_noindent = normal;
+    m.draft_pdf.styles.normal_noindent.indent = Length::zero();
 
-    m.pdf.styles.code = normal;
-    m.pdf.styles.code.font.par.cat = TextCategory::Monospace;
-    m.pdf.styles.code.font.size = Length::from_pt(10);
-    m.pdf.styles.colophon = normal;
-    m.pdf.styles.dedication = normal;
-    m.pdf.styles.footnote = normal;
-    m.pdf.styles.lists = normal;
-    m.pdf.styles.letter = normal;
-    m.pdf.styles.letter.font.par.style = TextStyle::Italic;
+    m.draft_pdf.styles.code = normal;
+    m.draft_pdf.styles.code.font.par.cat = TextCategory::Monospace;
+    m.draft_pdf.styles.code.font.size = Length::from_pt(10);
+    m.draft_pdf.styles.colophon = normal;
+    m.draft_pdf.styles.dedication = normal;
+    m.draft_pdf.styles.footnote = normal;
+    m.draft_pdf.styles.lists = normal;
+    m.draft_pdf.styles.letter = normal;
+    m.draft_pdf.styles.letter.font.par.style = TextStyle::Italic;
 
-    m.pdf.styles.section.font.par.cat = TextCategory::SansSerif;
-    m.pdf.styles.section.font.size = Length::from_pt(14);
-    m.pdf.styles.section.font.par.style = TextStyle::Bold;
-    m.pdf.styles.section.line_height = Length::from_pt(25);
+    m.draft_pdf.styles.section.font.par.cat = TextCategory::SansSerif;
+    m.draft_pdf.styles.section.font.size = Length::from_pt(14);
+    m.draft_pdf.styles.section.font.par.style = TextStyle::Bold;
+    m.draft_pdf.styles.section.line_height = Length::from_pt(25);
 
-    m.pdf.styles.title = m.pdf.styles.section;
-    m.pdf.styles.author = m.pdf.styles.section;
-    m.pdf.styles.author.font.par.style = TextStyle::Regular;
+    m.draft_pdf.styles.title = m.draft_pdf.styles.section;
+    m.draft_pdf.styles.author = m.draft_pdf.styles.section;
+    m.draft_pdf.styles.author.font.par.style = TextStyle::Regular;
 
     // Page
-    m.pdf.page.w = Length::from_mm(210);
-    m.pdf.page.h = Length::from_mm(297);
-    m.pdf.margins.inner = Length::from_mm(25.4);
-    m.pdf.margins.outer = Length::from_mm(25.4);
+    m.draft_pdf.page.w = Length::from_mm(210);
+    m.draft_pdf.page.h = Length::from_mm(297);
+    m.draft_pdf.margins.inner = Length::from_mm(25.4);
+    m.draft_pdf.margins.outer = Length::from_mm(25.4);
     // Should be exactly an inch, but the font does not divide it
     // cleanly so there is more empty space at the bottom than
     // there should be.
-    m.pdf.margins.upper = Length::from_mm(20.4) + m.pdf.styles.normal.line_height;
-    m.pdf.margins.lower = Length::from_mm(20.4);
+    m.draft_pdf.margins.upper = Length::from_mm(20.4) + m.draft_pdf.styles.normal.line_height;
+    m.draft_pdf.margins.lower = Length::from_mm(20.4);
 
     // Spaces
-    m.pdf.spaces.below_section = Length::from_mm(0);
-    m.pdf.spaces.above_section = Length::from_mm(60);
-    m.pdf.spaces.codeblock_indent = Length::from_mm(20);
-    m.pdf.spaces.letter_indent = Length::from_mm(20);
-    m.pdf.spaces.different_paragraphs = Length::from_mm(5);
-    m.pdf.spaces.footnote_separation = Length::from_mm(5);
+    m.draft_pdf.spaces.below_section = Length::from_mm(0);
+    m.draft_pdf.spaces.above_section = Length::from_mm(60);
+    m.draft_pdf.spaces.codeblock_indent = Length::from_mm(20);
+    m.draft_pdf.spaces.letter_indent = Length::from_mm(20);
+    m.draft_pdf.spaces.different_paragraphs = Length::from_mm(5);
+    m.draft_pdf.spaces.footnote_separation = Length::from_mm(5);
 }
 
 void parse_font_files(FontFiles &f, const json &fdict) {
@@ -193,68 +193,67 @@ void parse_font_paths(FontFilePaths &paths, const json &fonts) {
 }
 
 void load_pdf_element(Metadata &m, const json &pdf) {
-    m.pdf.ofname = get_string(pdf, "filename");
-    if(m.is_draft) {
-        std::filesystem::path ofname = m.pdf.ofname;
-        auto draftname = ofname.stem();
-        draftname += "-draft";
-        draftname.replace_extension(ofname.extension());
-        ofname.replace_filename(draftname);
-        m.pdf.ofname = ofname.c_str();
-    }
+    m.print_pdf.ofname = get_string(pdf, "filename");
+
+    std::filesystem::path ofname = m.print_pdf.ofname;
+    auto draftname = ofname.stem();
+    draftname += "-draft";
+    draftname.replace_extension(ofname.extension());
+    ofname.replace_filename(draftname);
+    m.draft_pdf.ofname = ofname.c_str();
+
     auto page = pdf["page"];
     auto margins = pdf["margins"];
     if(pdf.contains("bleed")) {
-        m.pdf.bleed = Length::from_mm(get_double(pdf, "bleed"));
+        m.print_pdf.bleed = Length::from_mm(get_double(pdf, "bleed"));
     } else {
-        m.pdf.bleed = Length::zero();
+        m.print_pdf.bleed = Length::zero();
     }
 
     if(pdf.contains("colophon")) {
         auto colophon_file = m.top_dir / get_string(pdf, "colophon");
-        m.pdf.colophon = read_lines(colophon_file.c_str());
+        m.print_pdf.colophon = read_lines(colophon_file.c_str());
     }
-    if(m.is_draft) {
-        setup_draft_settings(m);
-    } else {
+    setup_draft_settings(m);
+    {
+        parse_font_paths(m.print_pdf.font_files, pdf["fontfiles"]);
 
-        parse_font_paths(m.pdf.font_files, pdf["fontfiles"]);
-
-        m.pdf.page.w = Length::from_mm(get_int(page, "width"));
-        m.pdf.page.h = Length::from_mm(get_int(page, "height"));
-        m.pdf.margins.inner = Length::from_mm(get_int(margins, "inner"));
-        m.pdf.margins.outer = Length::from_mm(get_int(margins, "outer"));
-        m.pdf.margins.upper = Length::from_mm(get_int(margins, "upper"));
-        m.pdf.margins.lower = Length::from_mm(get_int(margins, "lower"));
+        m.print_pdf.page.w = Length::from_mm(get_int(page, "width"));
+        m.print_pdf.page.h = Length::from_mm(get_int(page, "height"));
+        m.print_pdf.margins.inner = Length::from_mm(get_int(margins, "inner"));
+        m.print_pdf.margins.outer = Length::from_mm(get_int(margins, "outer"));
+        m.print_pdf.margins.upper = Length::from_mm(get_int(margins, "upper"));
+        m.print_pdf.margins.lower = Length::from_mm(get_int(margins, "lower"));
 
         auto styles = pdf["styles"];
-        m.pdf.styles.normal = parse_chapterstyle(styles["normal"]);
-        m.pdf.styles.normal_noindent = m.pdf.styles.normal;
-        m.pdf.styles.normal_noindent.indent = Length::zero();
-        m.pdf.styles.section = parse_chapterstyle(styles["section"]);
-        m.pdf.styles.code = parse_chapterstyle(styles["code"]);
-        m.pdf.styles.letter = parse_chapterstyle(styles["letter"]);
-        m.pdf.styles.footnote = parse_chapterstyle(styles["footnote"]);
-        m.pdf.styles.lists = parse_chapterstyle(styles["lists"]);
-        m.pdf.styles.title = parse_chapterstyle(styles["title"]);
-        m.pdf.styles.author = parse_chapterstyle(styles["author"]);
-        m.pdf.styles.colophon = parse_chapterstyle(styles["colophon"]);
-        m.pdf.styles.dedication = parse_chapterstyle(styles["dedication"]);
+        m.print_pdf.styles.normal = parse_chapterstyle(styles["normal"]);
+        m.print_pdf.styles.normal_noindent = m.print_pdf.styles.normal;
+        m.print_pdf.styles.normal_noindent.indent = Length::zero();
+        m.print_pdf.styles.section = parse_chapterstyle(styles["section"]);
+        m.print_pdf.styles.code = parse_chapterstyle(styles["code"]);
+        m.print_pdf.styles.letter = parse_chapterstyle(styles["letter"]);
+        m.print_pdf.styles.footnote = parse_chapterstyle(styles["footnote"]);
+        m.print_pdf.styles.lists = parse_chapterstyle(styles["lists"]);
+        m.print_pdf.styles.title = parse_chapterstyle(styles["title"]);
+        m.print_pdf.styles.author = parse_chapterstyle(styles["author"]);
+        m.print_pdf.styles.colophon = parse_chapterstyle(styles["colophon"]);
+        m.print_pdf.styles.dedication = parse_chapterstyle(styles["dedication"]);
 
         // Should be done properly, but meh.
-        m.pdf.styles.sign = m.pdf.styles.normal;
-        m.pdf.styles.sign.font.par.extra = TextExtra::SmallCaps;
-        m.pdf.styles.credits = m.pdf.styles.normal;
-        m.pdf.styles.credits.font.par.extra = TextExtra::SmallCaps;
+        m.print_pdf.styles.sign = m.print_pdf.styles.normal;
+        m.print_pdf.styles.sign.font.par.extra = TextExtra::SmallCaps;
+        m.print_pdf.styles.credits = m.print_pdf.styles.normal;
+        m.print_pdf.styles.credits.font.par.extra = TextExtra::SmallCaps;
 
         auto spaces = pdf["spaces"];
-        m.pdf.spaces.above_section = Length::from_mm(get_double(spaces, "above_section"));
-        m.pdf.spaces.below_section = Length::from_mm(get_double(spaces, "below_section"));
-        m.pdf.spaces.different_paragraphs =
+        m.print_pdf.spaces.above_section = Length::from_mm(get_double(spaces, "above_section"));
+        m.print_pdf.spaces.below_section = Length::from_mm(get_double(spaces, "below_section"));
+        m.print_pdf.spaces.different_paragraphs =
             Length::from_mm(get_double(spaces, "different_paragraphs"));
-        m.pdf.spaces.codeblock_indent = Length::from_mm(get_double(spaces, "codeblock_indent"));
-        m.pdf.spaces.letter_indent = Length::from_mm(get_double(spaces, "letter_indent"));
-        m.pdf.spaces.footnote_separation =
+        m.print_pdf.spaces.codeblock_indent =
+            Length::from_mm(get_double(spaces, "codeblock_indent"));
+        m.print_pdf.spaces.letter_indent = Length::from_mm(get_double(spaces, "letter_indent"));
+        m.print_pdf.spaces.footnote_separation =
             Length::from_mm(get_double(spaces, "footnote_separation"));
     }
 }
