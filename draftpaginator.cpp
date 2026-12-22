@@ -146,12 +146,7 @@ std::vector<FormattingChange> extract_styling(StyleStack &current_style, std::st
 
 DraftPaginator::DraftPaginator(const Document &d)
     : doc(d), page(doc.data.draft_pdf.page), styles(build_default_styles()),
-      spaces(d.data.draft_pdf.spaces), m(doc.data.draft_pdf.margins), fc(d.data.draftdata.fonts) {
-    if(!doc.data.is_draft) {
-        fprintf(stderr, "Tried to create draft output in non-draft mode.\n");
-        std::abort();
-    }
-}
+      spaces(d.data.draft_pdf.spaces), m(doc.data.draft_pdf.margins), fc(d.data.draftdata.fonts) {}
 
 void DraftPaginator::generate_pdf(const char *outfile) {
     capypdf::DocumentProperties dprop;
@@ -162,7 +157,6 @@ void DraftPaginator::generate_pdf(const char *outfile) {
     dprop.set_title(doc.data.title);
     dprop.set_author(doc.data.author);
     dprop.set_creator("Bookmaker");
-    assert(doc.data.is_draft);
 
     rend.reset(new CapyPdfRenderer(outfile, page.w, page.h, Length::zero(), dprop, fc));
 
@@ -662,7 +656,7 @@ void DraftPaginator::flush_draw_commands() {
     const bool draw_cut_guide = false;
     const bool draw_textarea_box = false;
     Length footnote_block_start = m.lower + heights.footnote_height;
-    if(doc.data.debug_draw && !doc.data.is_draft && current_page == chapter_start_page) {
+    if(doc.data.debug_draw && current_page == chapter_start_page) {
         const Length bar_start_y = m.upper + spaces.above_section - 2 * styles.section.line_height;
         draw_debug_bars(4, bar_start_y);
     }

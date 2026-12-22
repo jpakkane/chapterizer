@@ -126,7 +126,6 @@ struct Metadata {
     std::filesystem::path top_dir;
     std::string title;
     std::string author;
-    bool is_draft = false;
     DraftData draftdata;
     Language language;
     std::vector<FrontMatterPage> frontmatter;

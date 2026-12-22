@@ -150,10 +150,6 @@ PrintPaginator::PrintPaginator(const Document &d)
       spaces(d.data.print_pdf.spaces), m(doc.data.print_pdf.margins),
       fc(d.data.print_pdf.font_files) {
     stats = nullptr;
-    if(doc.data.is_draft) {
-        fprintf(stderr, "Tried to generate final print when in draft mode.\n");
-        std::abort();
-    }
 }
 
 PrintPaginator::~PrintPaginator() { fclose(stats); }
@@ -180,7 +176,6 @@ void PrintPaginator::generate_pdf(const char *outfile) {
     dprop.set_title(doc.data.title);
     dprop.set_author(doc.data.author);
     dprop.set_creator("Bookmaker");
-    assert(!doc.data.is_draft);
 
     rend.reset(new CapyPdfRenderer(outfile, page.w, page.h, doc.data.print_pdf.bleed, dprop, fc));
     std::filesystem::path statfile(outfile);

@@ -315,7 +315,6 @@ Metadata load_book_json(const char *path) {
     m.title = get_string(data, "title");
     auto draft = data["draft"];
     if(!draft.is_null()) {
-        m.is_draft = true;
         m.draftdata.email = get_string(draft, "email");
         m.draftdata.phone = get_string(draft, "phone");
         m.draftdata.surname = get_string(draft, "surname");
