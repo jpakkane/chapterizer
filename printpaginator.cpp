@@ -621,6 +621,8 @@ void PrintPaginator::build_main_text() {
             create_menu(*menu);
             elements.emplace_back(EmptyLineElement{1});
             first_paragraph = true;
+        } else if(std::holds_alternative<Comment>(e)) {
+            // No comments to the final print version.
         } else {
             fprintf(stderr, "Maintext entry not supported yet.\n");
             std::abort();
