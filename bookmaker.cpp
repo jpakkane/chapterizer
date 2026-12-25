@@ -98,48 +98,54 @@ void preprocess_document(Document &d) {
     }
 }
 
+void process_one_input_file(StructureParser &strucp, const std::filesystem::path &fpath) {
+    MMapper map(fpath.c_str());
+    if(!g_utf8_validate(map.data(), map.size(), nullptr)) {
+        printf("Invalid utf-8.\n");
+        std::abort();
+    }
+    for(const auto c : map.view()) {
+        if(c == '\t') {
+            printf("Input file %s contains a TAB character. These are prohibited in input "
+                   "files.\n",
+                   fpath.c_str());
+            std::abort();
+        }
+        if(c == 0 || c == '\n' || c >= 32 || c < 0) {
+            // OK.
+        } else {
+            printf("Input file %s contains a prohibited invisible ASCII control character "
+                   "%d.\n",
+                   fpath.c_str(),
+                   int(c));
+            std::abort();
+        }
+    }
+
+    LineParser linep(map.data(), map.size());
+    line_token token = linep.next();
+    while(!std::holds_alternative<EndOfFile>(token)) {
+        strucp.push(token);
+        token = linep.next();
+    }
+    strucp.push(token);
+}
+
 Document load_document(const char *fname) {
     Document doc;
     doc.data = load_book_json(fname);
 
-    StructureParser strucp(doc);
+    if(!doc.data.prologue.empty()) {
+        StructureParser prologue_strucp(doc.prologue_elements);
+        const auto fpath = doc.data.top_dir / doc.data.prologue;
+        process_one_input_file(prologue_strucp, fpath);
+        std::get<Section>(doc.prologue_elements.at(0)).show_number = false;
+    }
+
+    StructureParser strucp(doc.elements);
     for(const auto &s : doc.data.sources) {
         const auto fpath = doc.data.top_dir / s;
-        MMapper map(fpath.c_str());
-        if(!g_utf8_validate(map.data(), map.size(), nullptr)) {
-            printf("Invalid utf-8.\n");
-            std::abort();
-        }
-        for(const auto c : map.view()) {
-            if(c == '\t') {
-                printf("Input file %s contains a TAB character. These are prohibited in input "
-                       "files.\n",
-                       fpath.c_str());
-                std::abort();
-            }
-            if(c == 0 || c == '\n' || c >= 32 || c < 0) {
-                // OK.
-            } else {
-                printf("Input file %s contains a prohibited invisible ASCII control character "
-                       "%d.\n",
-                       fpath.c_str(),
-                       int(c));
-                std::abort();
-            }
-        }
-
-        GError *err = nullptr;
-        if(err) {
-            std::abort();
-        }
-
-        LineParser linep(map.data(), map.size());
-        line_token token = linep.next();
-        while(!std::holds_alternative<EndOfFile>(token)) {
-            strucp.push(token);
-            token = linep.next();
-        }
-        strucp.push(token);
+        process_one_input_file(strucp, fpath);
     }
     return doc;
 }

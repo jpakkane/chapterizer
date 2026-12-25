@@ -282,6 +282,7 @@ void Epub::generate(const char *ofilename) {
     fs::copy(css_in, cssfile);
 
     write_frontmatter(oebpsdir);
+    write_prologue(oebpsdir);
     write_chapters(oebpsdir);
     write_footnotes(oebpsdir);
     write_opf(contentfile);
@@ -461,6 +462,14 @@ void Epub::write_frontmatter(const fs::path &outdir) {
     p->SetText(current_date().c_str());
     body->InsertEndChild(p);
     epubdoc.SaveFile(ofile.c_str());
+}
+
+void Epub::write_prologue(const std::filesystem::path &outdir) {
+    if(!doc.data.prologue.empty()) {
+        (void)outdir;
+        printf("Prologue not yet supported.");
+        std::abort();
+    }
 }
 
 void Epub::write_chapters(const fs::path &outdir) {

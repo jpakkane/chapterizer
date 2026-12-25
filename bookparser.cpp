@@ -18,8 +18,6 @@
 #include <utils.hpp>
 #include <cassert>
 
-#include <algorithm>
-
 namespace {
 
 static const std::array<const char *, 10> superscript_numbers{
@@ -192,24 +190,24 @@ void StructureParser::build_element() {
         std::abort();
     case ParsingState::specialblock:
         if(current_special == SpecialBlockType::Code) {
-            doc.elements.emplace_back(CodeBlock{std::move(stored_lines)});
+            out_elems.emplace_back(CodeBlock{std::move(stored_lines)});
         } else if(current_special == SpecialBlockType::Footnote) {
-            doc.elements.emplace_back(Footnote{footnote_number, pop_lines_to_string()});
+            out_elems.emplace_back(Footnote{footnote_number, pop_lines_to_string()});
         } else if(current_special == SpecialBlockType::NumberList) {
-            doc.elements.emplace_back(NumberList{pop_lines_to_paragraphs()});
+            out_elems.emplace_back(NumberList{pop_lines_to_paragraphs()});
         } else if(current_special == SpecialBlockType::Letter) {
-            doc.elements.emplace_back(Letter{pop_lines_to_paragraphs()});
+            out_elems.emplace_back(Letter{pop_lines_to_paragraphs()});
         } else if(current_special == SpecialBlockType::Sign) {
-            doc.elements.emplace_back(SignBlock{std::move(stored_lines)});
+            out_elems.emplace_back(SignBlock{std::move(stored_lines)});
         } else if(current_special == SpecialBlockType::Menu) {
-            doc.elements.emplace_back(Menu{std::move(stored_lines)});
+            out_elems.emplace_back(Menu{std::move(stored_lines)});
         } else {
             printf("Unknown block type (%d) in input file.\n", (int)current_special);
             std::abort();
         }
         break;
     case ParsingState::section:
-        doc.elements.emplace_back(Section{1, section_number, pop_lines_to_string()});
+        out_elems.emplace_back(Section{1, section_number, true, pop_lines_to_string()});
         break;
     case ParsingState::paragraph:
         if(current_is_comment()) {
@@ -218,11 +216,11 @@ void StructureParser::build_element() {
             while(!first_line.empty() && first_line.front() == ' ') {
                 first_line.erase(first_line.begin());
             }
-            doc.elements.emplace_back(Comment{pop_lines_to_string()});
+            out_elems.emplace_back(Comment{pop_lines_to_string()});
         } else {
             unquote_lines();
             number_super_fix();
-            doc.elements.emplace_back(Paragraph{pop_lines_to_string()});
+            out_elems.emplace_back(Paragraph{pop_lines_to_string()});
         }
         break;
     default:
@@ -358,10 +356,10 @@ void StructureParser::push(const line_token &l) {
         set_state(ParsingState::unset);
     } else if(std::holds_alternative<SceneDecl>(l)) {
         set_state(ParsingState::unset);
-        doc.elements.push_back(SceneChange{});
+        out_elems.push_back(SceneChange{});
     } else if(std::holds_alternative<FigureDecl>(l)) {
         set_state(ParsingState::unset);
-        doc.elements.push_back(Figure{std::get<FigureDecl>(l).fname});
+        out_elems.push_back(Figure{std::get<FigureDecl>(l).fname});
     } else if(std::holds_alternative<EndOfFile>(l)) {
         set_state(ParsingState::unset);
     } else {

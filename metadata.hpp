@@ -129,6 +129,7 @@ struct Metadata {
     DraftData draftdata;
     Language language;
     std::vector<FrontMatterPage> frontmatter;
+    std::string prologue;
     std::vector<std::string> sources;
     std::vector<std::string> backmatter;
     PdfMetadata print_pdf;
@@ -154,6 +155,7 @@ struct Paragraph {
 struct Section {
     int level;
     int number;
+    bool show_number = true;
     std::string text;
 };
 
@@ -208,6 +210,8 @@ typedef std::variant<Paragraph,
 
 struct Document {
     Metadata data;
+
+    std::vector<DocElement> prologue_elements;
     std::vector<DocElement> elements;
 
     int num_chapters() const;

@@ -119,8 +119,10 @@ private:
     void add_top_image(const CapyImageInfo &image);
 
     void create_draft_title_page();
+    void create_prologue();
     void create_maintext();
 
+    void process_element_stream(const std::vector<DocElement> &elements);
     void
     create_section(const Section &s, Length &rel_y, bool &first_section, bool &first_paragraph);
     void create_paragraph(const Paragraph &p,

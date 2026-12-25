@@ -530,9 +530,14 @@ void CapyPdfRenderer::draw_image(
     ctx.cmd_Q();
 }
 
-void CapyPdfRenderer::add_section_outline(int section_number, const std::string &text) {
-    std::string outline = std::to_string(section_number);
-    outline += ". ";
+void CapyPdfRenderer::add_section_outline(int section_number,
+                                          const std::string &text,
+                                          bool show_number) {
+    std::string outline;
+    if(show_number) {
+        outline += std::to_string(section_number);
+        outline += ". ";
+    }
     outline += text;
     capypdf::Destination dest;
     dest.set_page_xyz(page_num() - 1, {}, {}, {});

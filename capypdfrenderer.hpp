@@ -88,7 +88,7 @@ public:
 
     void draw_poly_line(const std::vector<Coord> &points, Length thickness);
 
-    void add_section_outline(int section_number, const std::string &text);
+    void add_section_outline(int section_number, const std::string &text, bool show_number);
 
     void add_comment_annotation(Length x, Length y, Length w, Length h, const std::string &text);
 

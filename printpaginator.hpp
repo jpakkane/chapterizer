@@ -213,6 +213,7 @@ private:
 
     void render_output();
     void render_frontmatter();
+    void render_prologue();
     void render_mainmatter();
     void render_backmatter();
 

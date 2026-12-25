@@ -363,6 +363,9 @@ Metadata load_book_json(const char *path) {
             std::abort();
         }
     }
+    if(data.contains("prologue")) {
+        m.prologue = get_string(data, "prologue");
+    }
     m.sources = extract_stringarray(data, "sources");
     auto backmatter = extract_stringarray(data, "backmatter");
     for(const auto &text : backmatter) {

@@ -6,11 +6,11 @@
     "credits": "credits.txt",
     "postcredits": "postcredits.txt",
     "frontmatter": [],
-    "backmatter": [],
     "sources": [
         "chapter1.bd",
         "chapter2.bd"
     ],
+    "backmatter": [],
     "output_formats": ["draft", "print", "epub"],
     "draft": {
         "surname": "McBob",

@@ -12,13 +12,14 @@
         "colophon.txt",
         "dedication.txt"
     ],
+    "prologue": "prologue.bd",
     "sources": [
         "chapterlong.bd"
     ],
     "backmatter": [
         "credits.txt"
     ],
-    "output_formats": ["draft", "epub"],
+    "output_formats": ["draft", "epubZ"],
     "draft": {
         "surname": "Author",
         "email": "author@example.com",
@@ -37,12 +38,33 @@
             "lower": 20
         },
         "bleed": 20,
+        "fontfiles": {
+            "serif": {
+                "regular": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreschola-regular.otf",
+                "italic": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreschola-italic.otf",
+                "bold": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreschola-bold.otf",
+                "bolditalic": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreschola-bolditalic.otf"
+            },
+            "sans": {
+                "regular": "/usr/share/fonts/opentype/urw-base35/NimbusSans-Regular.otf",
+                "italic": "/usr/share/fonts/opentype/urw-base35/NimbusSans-Italic.otf",
+                "bold": "/usr/share/fonts/opentype/urw-base35/NimbusSans-Bold.otf",
+                "bolditalic": "/usr/share/fonts/opentype/urw-base35/NimbusSans-BoldItalic.otf.otf"
+            },
+            "mono": {
+                "regular": "/usr/share/fonts/opentype/urw-base35/NimbusMonoPS-Regular.otf",
+                "italic": "/usr/share/fonts/opentype/urw-base35/NimbusMonoPS-Italic.otf",
+                "bold": "/usr/share/fonts/opentype/urw-base35/NimbusMonoPS-Bold.otf",
+                "bolditalic": "/usr/share/fonts/opentype/urw-base35/NimbusMonoPS-BoldItalic.otf"
+            }
+        },
+
         "styles": {
             "normal": {
                 "line_height": 14,
                 "indent": 5,
                 "font": {
-                    "name": "Liberation Serif",
+                    "category": "serif",
                     "type": "regular",
                     "pointsize": 10
                 }
@@ -51,7 +73,7 @@
                 "line_height": 16,
                 "indent": 0,
                 "font": {
-                    "name": "URW Bookman",
+                    "category": "sans",
                     "type": "bold",
                     "pointsize": 120
                 }
@@ -60,7 +82,7 @@
                 "line_height": 12,
                 "indent": 0,
                 "font": {
-                    "name": "Liberation Mono",
+                    "category": "mono",
                     "type": "regular",
                     "pointsize": 9
                 }
@@ -69,7 +91,7 @@
                 "line_height": 22,
                 "indent": 0,
                 "font": {
-                    "name": "Liberation Serif",
+                    "category": "serif",
                     "type": "bold",
                     "pointsize": 16
                 }
@@ -78,7 +100,7 @@
                 "line_height": 16,
                 "indent": 0,
                 "font": {
-                    "name": "Liberation Serif",
+                    "category": "serif",
                     "type": "regular",
                     "pointsize": 14
                 }
@@ -87,7 +109,7 @@
                 "line_height": 11,
                 "indent": 5,
                 "font": {
-                    "name": "Liberation Serif",
+                    "category": "serif",
                     "type": "regular",
                     "pointsize": 9
                 }
@@ -96,7 +118,7 @@
                 "line_height": 14,
                 "indent": 5,
                 "font": {
-                    "name": "Liberation Serif",
+                    "category": "serif",
                     "type": "italic",
                     "pointsize": 10
                 }
@@ -105,7 +127,7 @@
                 "line_height": 12,
                 "indent": 0,
                 "font": {
-                    "name": "Liberation Serif",
+                    "category": "serif",
                     "type": "regular",
                     "pointsize": 10
                 }
@@ -114,7 +136,7 @@
                 "line_height": 11,
                 "indent": 5,
                 "font": {
-                    "name": "Liberation Serif",
+                    "category": "serif",
                     "type": "regular",
                     "pointsize": 9
                 }
@@ -123,7 +145,7 @@
                 "line_height": 12,
                 "indent": 0,
                 "font": {
-                    "name": "Liberation Serif",
+                    "category": "serif",
                     "type": "italic",
                     "pointsize": 10
                 }

@@ -203,8 +203,16 @@ void PrintPaginator::generate_pdf(const char *outfile) {
 
 void PrintPaginator::render_output() {
     render_frontmatter();
+    render_prologue();
     render_mainmatter();
     render_backmatter();
+}
+
+void PrintPaginator::render_prologue() {
+    if(!doc.data.prologue.empty()) {
+        printf("Prologue not supported yet.\n");
+        std::abort();
+    }
 }
 
 void PrintPaginator::render_frontmatter() {
@@ -354,7 +362,7 @@ void PrintPaginator::render_mainmatter() {
                     new_page();
                     ++book_page_number;
                 }
-                rend->add_section_outline(sec_page->section, "luku");
+                rend->add_section_outline(sec_page->section, "luku", true);
                 const auto &textblock_left = (book_page_number % 2) == 0
                                                  ? doc.data.print_pdf.margins.outer
                                                  : doc.data.print_pdf.margins.inner;

@@ -154,7 +154,7 @@ private:
 
 class StructureParser {
 public:
-    explicit StructureParser(Document &in_doc) : doc(in_doc) {
+    explicit StructureParser(std::vector<DocElement> &out_elements) : out_elems(out_elements) {
         escaping_command =
             g_regex_new(R"(\\c{([^}]+)})", GRegexCompileFlags(0), GRegexMatchFlags(0), nullptr);
         supernum_command = g_regex_new(
@@ -186,7 +186,7 @@ private:
 
     std::vector<std::string> pop_lines_to_paragraphs();
 
-    Document &doc;
+    std::vector<DocElement> &out_elems;
     bool has_finished = false;
     int section_level = 1; // FIXME
     int section_number = 0;

@@ -166,6 +166,7 @@ void DraftPaginator::generate_pdf(const char *outfile) {
         create_draft_title_page();
         new_page(false);
     }
+    create_prologue();
     create_maintext();
 
     while(!layout.empty()) {
@@ -176,13 +177,23 @@ void DraftPaginator::generate_pdf(const char *outfile) {
     rend.reset(nullptr);
 }
 
-void DraftPaginator::create_maintext() {
+void DraftPaginator::create_prologue() {
+    if(!doc.prologue_elements.empty()) {
+        process_element_stream(doc.prologue_elements);
+        render_page_num(styles.normal);
+        new_page(true);
+    }
+}
+
+void DraftPaginator::create_maintext() { process_element_stream(doc.elements); }
+
+void DraftPaginator::process_element_stream(const std::vector<DocElement> &elements) {
     const Length bottom_watermark = page.h - m.lower - m.upper;
     Length rel_y; // Relative to top margin.
     bool first_paragraph = true;
     bool first_section = true;
 
-    for(const auto &e : doc.elements) {
+    for(const auto &e : elements) {
         if(std::holds_alternative<Section>(e)) {
             create_section(std::get<Section>(e), rel_y, first_section, first_paragraph);
         } else if(std::holds_alternative<Paragraph>(e)) {
@@ -340,7 +351,7 @@ void DraftPaginator::create_section(const Section &s,
         new_page(true);
     }
     chapter_start_page = rend->page_num();
-    rend->add_section_outline(s.number, s.text);
+    rend->add_section_outline(s.number, s.text, s.show_number);
     first_section = false;
     rel_y = Length::zero();
     rel_y -= spaces.above_section;
@@ -349,8 +360,10 @@ void DraftPaginator::create_section(const Section &s,
     // Fancy stuff above the text.
     std::string title_string;
     TextAlignment section_alignment = TextAlignment::Centered;
-    title_string = std::to_string(s.number);
-    title_string += ". ";
+    if(s.show_number) {
+        title_string = std::to_string(s.number);
+        title_string += ". ";
+    }
     title_string += s.text;
     section_alignment = TextAlignment::Left;
     // The title. Hyphenation is prohibited.
