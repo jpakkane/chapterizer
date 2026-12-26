@@ -746,6 +746,10 @@ int DraftPaginator::count_words() {
         const auto full_path = doc.data.top_dir / f;
         num_words += words_in_file(full_path.c_str());
     }
+    if(!doc.data.prologue.empty()) {
+        const auto full_path = doc.data.top_dir / doc.data.prologue;
+        num_words += words_in_file(full_path.c_str());
+    }
     if(num_words < 1000)
         return num_words;
     return ((num_words + 500) / 1000) * 1000;
